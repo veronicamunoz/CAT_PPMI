@@ -1,0 +1,91 @@
+# PPMI Neuromorphometry Pipeline Configuration
+# =============================================
+# This configuration file controls all aspects of the neuromorphometry pipeline.
+# Edit the values below to match your data and processing requirements.
+
+# Input/Output Paths
+# ------------------
+control_path: /home/veronica/Donnees/PPMI/Volumetrie_PPMI/Control-T1
+patient_path: /home/veronica/Donnees/PPMI/Volumetrie_PPMI/PD-T1
+output_path: ./output
+
+# Covariate files (optional, for statistical analysis)
+control_covariates: /home/veronica/Donnees/PPMI/Volumetrie_PPMI/report_PPMI/control_MNI_report.csv
+patient_covariates: /home/veronica/Donnees/PPMI/Volumetrie_PPMI/report_PPMI/patient_MNI_report.csv
+
+# Input format: 'nifti' if already converted, 'dicom' for raw DICOM
+input_format: nifti
+input_filename: Anat.nii
+
+# Analysis Types
+# --------------
+# Enable/disable specific analyses
+run_vbm: true   # Voxel-Based Morphometry (gray matter volume)
+run_dbm: true   # Deformation-Based Morphometry (local volume changes)
+run_sbm: true   # Surface-Based Morphometry (cortical thickness, gyrification)
+
+# FastSurfer Segmentation Settings
+# ---------------------------------
+segmentation:
+  # Path to FastSurfer installation (auto-detected if not specified)
+  fastsurfer_home: /opt/FastSurfer
+
+  # Compute device: 'cuda' (recommended), 'cpu', or 'mps' (Apple Silicon)
+  device: cuda
+
+  # Batch size for GPU processing
+  batch_size: 1
+
+  # CPU threads for parallel processing
+  threads: 4
+
+  # Surface reconstruction (required for SBM)
+  compute_surfaces: true
+  compute_volumes: true
+
+  # Parcellation atlas: 'DKTatlas' or 'Destrieux'
+  atlas: DKTatlas
+
+# TorchIO Preprocessing Settings
+# -------------------------------
+preprocessing:
+  # Target voxel spacing in mm (isotropic 1mm recommended)
+  target_spacing: [1.0, 1.0, 1.0]
+
+  # Interpolation method: 'linear', 'nearest', 'bspline'
+  resample_interpolation: linear
+
+  # Intensity normalization
+  normalize_intensity: true
+  normalization_method: zscore  # 'zscore', 'minmax', 'histogram'
+
+  # N4 bias field correction
+  bias_field_correction: true
+  n4_iterations: [50, 50, 30, 20]
+
+  # Gaussian smoothing for VBM/DBM (FWHM in mm)
+  smoothing_fwhm: [8.0, 8.0, 8.0]
+
+# Statistical Analysis Settings
+# -----------------------------
+statistics:
+  # Covariates to include in the model
+  covariates:
+    - age
+    - sex
+    - tiv
+
+  # Multiple comparison correction: 'fdr', 'bonferroni', 'tfce'
+  correction_method: fdr
+
+  # Significance threshold
+  alpha: 0.05
+
+  # Mask threshold (proportion of mean intensity)
+  mask_threshold: 0.1
+
+# Processing Options
+# ------------------
+n_jobs: 4           # Number of parallel jobs
+verbose: true       # Enable verbose output
+overwrite: false    # Overwrite existing results
